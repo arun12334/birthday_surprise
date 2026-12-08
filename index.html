@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b2e">
+  <title>Birthday Surprise</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --night: #100b2e;
+      --purple: #6c42c8;
+      --pink: #ff6fae;
+      --gold: #ffd98a;
+      --white: #fffafc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--white);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(126, 74, 220, .34), transparent 35%),
+        radial-gradient(ellipse at 85% 80%, rgba(255, 111, 174, .2), transparent 34%),
+        linear-gradient(135deg, #0b0822, #1c1245 55%, #100b2e);
+    }
+
+    .stars, .stars::before, .stars::after {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background-image:
+        radial-gradient(2px 2px at 8% 18%, #fff 45%, transparent 55%),
+        radial-gradient(1px 1px at 22% 72%, #fff 45%, transparent 55%),
+        radial-gradient(2px 2px at 41% 31%, #ffd98a 45%, transparent 55%),
+        radial-gradient(1px 1px at 67% 17%, #fff 45%, transparent 55%),
+        radial-gradient(2px 2px at 83% 43%, #fff 45%, transparent 55%),
+        radial-gradient(1px 1px at 91% 82%, #ffd98a 45%, transparent 55%),
+        radial-gradient(1px 1px at 54% 88%, #fff 45%, transparent 55%);
+      opacity: .65;
+      animation: twinkle 5s ease-in-out infinite alternate;
+    }
+    .stars::before { transform: translate(30px, 20px); opacity: .45; animation-delay: -2s; }
+    .stars::after { transform: translate(-20px, -15px); opacity: .35; animation-delay: -4s; }
+    @keyframes twinkle { from { opacity: .25; } to { opacity: .8; } }
+
+    .balloon-layer {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .balloon {
+      position: absolute;
+      top: -90px;
+      width: var(--balloon-width);
+      height: calc(var(--balloon-width) * 1.25);
+      border-radius: 50% 50% 46% 46%;
+      background: var(--balloon-color);
+      box-shadow: inset -7px -5px 12px rgba(0,0,0,.16), inset 5px 5px 10px rgba(255,255,255,.32);
+      opacity: .76;
+      animation: balloon-fall var(--fall-duration) linear forwards;
+    }
+    .balloon::before {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      width: 9px;
+      height: 8px;
+      content: "";
+      background: var(--balloon-color);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform: translateX(-50%);
+    }
+    .balloon::after {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 50%;
+      width: 1px;
+      height: calc(var(--balloon-width) * .9);
+      content: "";
+      background: rgba(255,255,255,.52);
+      transform: rotate(4deg);
+      transform-origin: top;
+    }
+    @keyframes balloon-fall {
+      to { transform: translate3d(var(--sway), 115vh, 0) rotate(12deg); opacity: .2; }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 38px 15px;
+    }
+
+    .birthday-card {
+      width: min(100%, 760px);
+      padding: clamp(25px, 5vw, 54px);
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.19);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.055));
+      box-shadow: 0 25px 90px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.15);
+      backdrop-filter: blur(16px);
+      animation: rise-in .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(28px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      color: #ffe4f0;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50px;
+      background: rgba(255,255,255,.08);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .cake {
+      margin: 22px 0 8px;
+      font-size: clamp(3.5rem, 10vw, 5.5rem);
+      line-height: 1.2;
+      filter: drop-shadow(0 10px 22px rgba(255,111,174,.3));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+
+    h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(2.2rem, 7vw, 4.3rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+    .gradient-text {
+      color: #ffd3e5;
+      background: linear-gradient(90deg, #fff1b8, #ff9fc9, #c8b4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      max-width: 510px;
+      margin: 0 auto;
+      color: rgba(255,250,252,.78);
+      font-size: clamp(.95rem, 2.5vw, 1.08rem);
+      line-height: 1.7;
+    }
+
+    .timer-label {
+      margin: 34px 0 14px;
+      color: var(--gold);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 570px;
+      margin: 0 auto;
+    }
+    .time-box {
+      padding: 18px 8px 15px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 18px;
+      background: rgba(12,8,37,.42);
+      box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .time-value {
+      display: block;
+      color: #fff;
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .time-unit {
+      display: block;
+      margin-top: 8px;
+      color: rgba(255,255,255,.62);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .unlock-date {
+      margin: 17px 0 24px;
+      color: rgba(255,255,255,.66);
+      font-size: .88rem;
+    }
+    .open-btn {
+      position: relative;
+      min-width: 190px;
+      padding: 14px 28px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 50px;
+      color: #28113d;
+      background: linear-gradient(100deg, #ffe6a6, #ff9fc9);
+      box-shadow: 0 10px 30px rgba(255,111,174,.25);
+      font-weight: 800;
+      letter-spacing: .02em;
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .open-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255,111,174,.38); filter: brightness(1.05); }
+    .open-btn:active { transform: translateY(0); }
+    .open-btn:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    .hint { min-height: 22px; margin: 13px 0 0; color: rgba(255,255,255,.6); font-size: .8rem; }
+
+    .footer-note { margin-top: 28px; color: rgba(255,255,255,.42); font-size: .75rem; }
+
+    .surprise-panel {
+      display: none;
+      margin-top: 26px;
+      padding: 25px 20px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 22px;
+      background: rgba(255,255,255,.09);
+      animation: rise-in .7s ease both;
+    }
+    .surprise-panel.show { display: block; }
+    .surprise-panel h2 { color: #ffe0ee; font-weight: 800; }
+    .surprise-panel p { margin: 0; color: rgba(255,255,255,.83); line-height: 1.7; }
+
+    .wait-dialog {
+      width: min(440px, calc(100% - 32px));
+      padding: 0;
+      border: 1px solid rgba(255,159,201,.55);
+      border-radius: 24px;
+      color: var(--white);
+      background: linear-gradient(145deg, #7a2855, #401735);
+      box-shadow: 0 25px 80px rgba(255,79,151,.3), 0 15px 40px rgba(0,0,0,.4);
+      text-align: center;
+    }
+    .wait-dialog::backdrop { background: rgba(7,4,22,.72); backdrop-filter: blur(6px); }
+    .wait-dialog-content { padding: 32px 26px 26px; }
+    .wait-dialog-icon { margin-bottom: 12px; font-size: 2.8rem; }
+    .wait-dialog h2 { margin: 0 0 10px; color: #ffe0ee; font-weight: 800; }
+    .wait-dialog p { margin: 0; color: rgba(255,250,252,.78); line-height: 1.65; }
+    .wait-dialog .remaining-time { margin-top: 12px; color: var(--gold); font-weight: 700; }
+    .dialog-close {
+      margin-top: 22px;
+      padding: 10px 24px;
+      border: 0;
+      border-radius: 50px;
+      color: #28113d;
+      background: linear-gradient(100deg, #ffe6a6, #ff9fc9);
+      font-weight: 800;
+    }
+    .dialog-close:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+
+    .confetti {
+      position: fixed;
+      top: -20px;
+      z-index: 5;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--piece-color);
+      pointer-events: none;
+      animation: fall 3.5s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translate3d(var(--drift), 110vh, 0) rotate(760deg); opacity: .1; }
+    }
+    .popper-burst {
+      position: fixed;
+      z-index: 6;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+    .popper-spark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--piece-color);
+      box-shadow: 0 0 12px var(--piece-color);
+      animation: popper-burst .9s cubic-bezier(.15,.7,.25,1) forwards;
+    }
+    @keyframes popper-burst {
+      15% { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.15); }
+    }
+
+    @media (max-width: 480px) {
+      .page-wrap { padding: 18px 12px; }
+      .birthday-card { border-radius: 23px; padding: 27px 17px; }
+      .countdown { gap: 7px; }
+      .time-box { padding: 15px 3px 12px; border-radius: 13px; }
+      .time-unit { font-size: .58rem; letter-spacing: .08em; }
+      .unlock-date { font-size: .78rem; }
+      .open-btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="balloon-layer" id="balloonLayer" aria-hidden="true"></div>
+
+  <main class="page-wrap">
+    <section class="birthday-card">
+      <div class="eyebrow">✦ A little surprise is waiting ✦</div>
+      <div class="cake" aria-hidden="true">🎂</div>
+      <h1>Something <span class="gradient-text">Special</span><br>Is Coming!</h1>
+      <p class="subtitle">
+        A beautiful moment is almost here. The countdown is on —
+        and your birthday surprise will unlock at just the right time.
+      </p>
+
+      <div class="timer-label" id="timerLabel">The surprise unlocks in</div>
+      <div class="countdown" role="timer" aria-live="off" aria-label="Countdown to birthday surprise">
+        <div class="time-box"><span class="time-value" id="days">00</span><span class="time-unit">Days</span></div>
+        <div class="time-box"><span class="time-value" id="hours">00</span><span class="time-unit">Hours</span></div>
+        <div class="time-box"><span class="time-value" id="minutes">00</span><span class="time-unit">Minutes</span></div>
+        <div class="time-box"><span class="time-value" id="seconds">00</span><span class="time-unit">Seconds</span></div>
+      </div>
+
+      <p class="unlock-date" id="unlockDate">Unlock time: 09 December 2026 · 12:01 AM (India time)</p>
+      <button class="open-btn" id="openButton" type="button">🎁 Open Surprise</button>
+      <p class="hint" id="hint" role="status">The surprise is locked for now. Come back when the timer ends!</p>
+
+      <div class="surprise-panel" id="surprisePanel" aria-live="polite">
+        <div class="display-4 mb-2">🎉 💖 🎈</div>
+        <h2>Happy Birthday!</h2>
+        <p>Wishing you a day filled with happiness, laughter, love and unforgettable memories. May this year bring you everything your heart wishes for! ✨</p>
+      </div>
+
+      <div class="footer-note">Made with ♥ just for your special day</div>
+    </section>
+  </main>
+
+  <dialog class="wait-dialog" id="waitDialog" aria-labelledby="waitDialogTitle" aria-describedby="waitDialogMessage">
+    <div class="wait-dialog-content">
+      <div class="wait-dialog-icon" aria-hidden="true">💖</div>
+      <h2 id="waitDialogTitle">Almost there!</h2>
+      <p id="waitDialogMessage">Your birthday surprise is not ready just yet.</p>
+      <p class="remaining-time" id="remainingTime"></p>
+      <button class="dialog-close" id="closeDialogButton" type="button">Got it</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Unlocks at 12:01 AM on 09 December 2026, India Standard Time (UTC+05:30).
+    const unlockAt = new Date("2026-12-09T00:01:00+05:30");
+    const $ = (id) => document.getElementById(id);
+
+    const button = $("openButton");
+    const hint = $("hint");
+    const panel = $("surprisePanel");
+    const waitDialog = $("waitDialog");
+    const balloonLayer = $("balloonLayer");
+    const celebrationColors = ["#ff5c8a", "#ffb703", "#43d9bd", "#6c8cff", "#d879ff", "#ff7b32"];
+
+    function addBalloon() {
+      const balloon = document.createElement("span");
+      const width = 28 + Math.random() * 28;
+      const duration = 11 + Math.random() * 7;
+      balloon.className = "balloon";
+      balloon.style.left = Math.random() * 100 + "vw";
+      balloon.style.setProperty("--balloon-width", width + "px");
+      balloon.style.setProperty("--balloon-color", celebrationColors[Math.floor(Math.random() * celebrationColors.length)]);
+      balloon.style.setProperty("--fall-duration", duration + "s");
+      balloon.style.setProperty("--sway", (Math.random() * 120 - 60) + "px");
+      balloonLayer.appendChild(balloon);
+      window.setTimeout(() => balloon.remove(), duration * 1000);
+    }
+
+    function updateCountdown() {
+      const remaining = unlockAt.getTime() - Date.now();
+
+      if (remaining <= 0) {
+        $("days").textContent = "00";
+        $("hours").textContent = "00";
+        $("minutes").textContent = "00";
+        $("seconds").textContent = "00";
+        $("timerLabel").textContent = "The moment is here!";
+        $("unlockDate").textContent = "Unlocked · 09 December 2026";
+        hint.textContent = "Your surprise is ready. Tap the button to open it! 💖";
+        button.innerHTML = "✨ Open Your Surprise";
+        return;
+      }
+
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+
+      $("days").textContent = String(days).padStart(2, "0");
+      $("hours").textContent = String(hours).padStart(2, "0");
+      $("minutes").textContent = String(minutes).padStart(2, "0");
+      $("seconds").textContent = String(seconds).padStart(2, "0");
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.setProperty("--drift", (Math.random() * 180 - 90) + "px");
+        piece.style.setProperty("--piece-color", celebrationColors[Math.floor(Math.random() * celebrationColors.length)]);
+        piece.style.animationDelay = (Math.random() * 1.1) + "s";
+        document.body.appendChild(piece);
+        window.setTimeout(() => piece.remove(), 5000);
+      }
+    }
+
+    function launchPoppers() {
+      [15, 85].forEach((position) => {
+        const burst = document.createElement("span");
+        burst.className = "popper-burst";
+        burst.style.left = position + "vw";
+        burst.style.top = "68vh";
+        for (let i = 0; i < 24; i++) {
+          const spark = document.createElement("span");
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 55 + Math.random() * 125;
+          spark.className = "popper-spark";
+          spark.style.setProperty("--spark-x", Math.cos(angle) * distance + "px");
+          spark.style.setProperty("--spark-y", Math.sin(angle) * distance + "px");
+          spark.style.setProperty("--piece-color", celebrationColors[Math.floor(Math.random() * celebrationColors.length)]);
+          burst.appendChild(spark);
+        }
+        document.body.appendChild(burst);
+        window.setTimeout(() => burst.remove(), 1100);
+      });
+    }
+
+    button.addEventListener("click", () => {
+      if (Date.now() < unlockAt.getTime()) {
+        const remaining = unlockAt.getTime() - Date.now();
+        const totalMinutes = Math.ceil(remaining / 60000);
+        const hoursLeft = Math.floor(totalMinutes / 60);
+        const minutesLeft = totalMinutes % 60;
+        $("waitDialogMessage").textContent =
+          "Please wait until 09 December 2026 at 12:01 AM (India time).";
+        $("remainingTime").textContent =
+          "Time remaining: " + hoursLeft + " hour(s) " + minutesLeft + " minute(s).";
+        waitDialog.showModal();
+        return;
+      }
+
+      if (!panel.classList.contains("show")) {
+        panel.classList.add("show");
+        button.textContent = "💝 Surprise Opened";
+        button.disabled = true;
+        hint.textContent = "Enjoy your special birthday moment!";
+        launchConfetti();
+        launchPoppers();
+      }
+    });
+
+    $("closeDialogButton").addEventListener("click", () => waitDialog.close());
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 8; i++) addBalloon();
+      window.setInterval(addBalloon, 1200);
+    }
+  </script>
+</body>
+</html>
